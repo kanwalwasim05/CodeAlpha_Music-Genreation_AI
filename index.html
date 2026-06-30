@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Music Generator - CodeAlpha</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 32px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header h1 i {
+            color: #a855f7;
+            font-size: 36px;
+        }
+
+        .header p {
+            color: #a0aec0;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        .music-visualizer {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .note-bar {
+            width: 8px;
+            height: 40px;
+            background: linear-gradient(to top, #a855f7, #7c3aed);
+            border-radius: 4px;
+            transition: all 0.1s ease;
+            animation: glow 2s infinite;
+        }
+
+        .note-bar.active {
+            height: 80px;
+            background: linear-gradient(to top, #f472b6, #a855f7);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+        }
+
+        @keyframes glow {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .control-group label {
+            color: #a0aec0;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .control-group select,
+        .control-group input {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .control-group select:focus,
+        .control-group input:focus {
+            border-color: #a855f7;
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+        }
+
+        .control-group select option {
+            background: #1a1a2e;
+            color: white;
+        }
+
+        .control-group input[type="range"] {
+            -webkit-appearance: none;
+            height: 4px;
+            background: linear-gradient(to right, #a855f7, #7c3aed);
+            border-radius: 2px;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #a855f7;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+        }
+
+        .value-display {
+            color: #a855f7;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            color: white;
+            box-shadow: 0 4px 20px rgba(168, 85, 247, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(168, 85, 247, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .music-notation {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .music-notation .notation-title {
+            color: #a0aec0;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .music-notation .notes-display {
+            color: #e2e8f0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            word-break: break-all;
+        }
+
+        .music-notation .notes-display .note {
+            display: inline-block;
+            padding: 2px 6px;
+            margin: 2px;
+            background: rgba(168, 85, 247, 0.1);
+            border-radius: 4px;
+            color: #a855f7;
+            font-weight: 600;
+        }
+
+        .music-notation .notes-display .note.rest {
+            color: #64748b;
+            background: rgba(100, 116, 139, 0.1);
+        }
+
+        .music-notation::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .music-notation::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .music-notation::-webkit-scrollbar-thumb {
+            background: #a855f7;
+            border-radius: 10px;
+        }
+
+        .status {
+            color: #a0aec0;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+        }
+
+        .status i {
+            margin-right: 8px;
+        }
+
+        .status.success {
+            color: #10b981;
+        }
+
+        .status.error {
+            color: #ef4444;
+        }
+
+        .status.generating {
+            color: #a855f7;
+            animation: pulse-text 1.5s infinite;
+        }
+
+        @keyframes pulse-text {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .controls {
+                grid-template-columns: 1fr;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                min-width: unset;
+            }
+
+            .music-notation .notes-display {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                <i class="fas fa-music"></i>
+                AI Music Generator
+            </h1>
+            <p>Generate unique melodies using AI-powered music generation</p>
+        </div>
+
+        <!-- Music Visualizer -->
+        <div class="music-visualizer" id="visualizer">
+            <!-- Bars will be generated by JS -->
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div class="control-group">
+                <label><i class="fas fa-guitar"></i> Genre</label>
+                <select id="genre">
+                    <option value="classical">Classical</option>
+                    <option value="jazz">Jazz</option>
+                    <option value="pop" selected>Pop</option>
+                    <option value="electronic">Electronic</option>
+                    <option value="ambient">Ambient</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label><i class="fas fa-sliders-h"></i> Tempo</label>
+                <input type="range" id="tempo" min="60" max="180" value="120">
+                <span class="value-display" id="tempoValue">120 BPM</span>
+            </div>
+
+            <div class="control-group">
+                <label><i class="fas fa-ruler-vertical"></i> Length (notes)</label>
+                <input type="range" id="length" min="8" max="64" value="32" step="8">
+                <span class="value-display" id="lengthValue">32 notes</span>
+            </div>
+
+            <div class="control-group">
+                <label><i class="fas fa-dice"></i> Randomness</label>
+                <input type="range" id="randomness" min="1" max="10" value="5">
+                <span class="value-display" id="randomnessValue">5/10</span>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="buttons">
+            <button class="btn btn-primary" id="generateBtn">
+                <i class="fas fa-play"></i> Generate Music
+            </button>
+            <button class="btn btn-secondary" id="playBtn" disabled>
+                <i class="fas fa-volume-up"></i> Play
+            </button>
+            <button class="btn btn-secondary" id="downloadBtn" disabled>
+                <i class="fas fa-download"></i> Download MIDI
+            </button>
+            <button class="btn btn-danger" id="clearBtn">
+                <i class="fas fa-trash"></i> Clear
+            </button>
+        </div>
+
+        <!-- Music Notation -->
+        <div class="music-notation">
+            <div class="notation-title">
+                <i class="fas fa-file-alt"></i> Generated Melody
+            </div>
+            <div class="notes-display" id="notesDisplay">
+                <span style="color: #64748b;">Click "Generate Music" to create a melody...</span>
+            </div>
+        </div>
+
+        <!-- Status -->
+        <div class="status" id="status">
+            <i class="fas fa-info-circle"></i> Ready to generate music!
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // MUSIC GENERATION ENGINE
+        // =============================================
+
+        class MusicGenerator {
+            constructor() {
+                // Musical notes (MIDI numbers)
+                this.notes = {
+                    'C4': 60, 'C#4': 61, 'D4': 62, 'D#4': 63, 'E4': 64,
+                    'F4': 65, 'F#4': 66, 'G4': 67, 'G#4': 68, 'A4': 69,
+                    'A#4': 70, 'B4': 71, 'C5': 72, 'C#5': 73, 'D5': 74,
+                    'D#5': 75, 'E5': 76, 'F5': 77, 'F#5': 78, 'G5': 79,
+                    'G#5': 80, 'A5': 81, 'A#5': 82, 'B5': 83
+                };
+
+                this.noteNames = Object.keys(this.notes);
+                this.currentMelody = [];
+                this.generatedNotes = [];
+                this.audioContext = null;
+                this.isPlaying = false;
+                this.intervalId = null;
+            }
+
+            // Generate melody based on genre and parameters
+            generateMelody(genre, length, randomness) {
+                const melodies = {
+                    'classical': this.generateClassical,
+                    'jazz': this.generateJazz,
+                    'pop': this.generatePop,
+                    'electronic': this.generateElectronic,
+                    'ambient': this.generateAmbient
+                };
+
+                const generator = melodies[genre] || this.generatePop;
+                const melody = generator.call(this, length, randomness);
+                this.currentMelody = melody;
+                this.generatedNotes = melody;
+                return melody;
+            }
+
+            // Classical music pattern
+            generateClassical(length, randomness) {
+                const melody = [];
+                const scale = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
+                const patterns = [
+                    [0, 2, 4, 5, 4, 2, 0, -1],
+                    [0, -1, 0, 2, 4, 2, 0, -1],
+                    [4, 5, 4, 2, 0, 2, 4, 5]
+                ];
+
+                for (let i = 0; i < length; i++) {
+                    const pattern = patterns[i % patterns.length];
+                    const index = pattern[i % pattern.length];
+                    const randomOffset = Math.floor(Math.random() * randomness * 0.5);
+                    const noteIndex = Math.max(0, Math.min(scale.length - 1, index + randomOffset));
+                    const note = scale[noteIndex % scale.length];
+                    const duration = [0.25, 0.5, 0.5, 1][Math.floor(Math.random() * 4)];
+                    melody.push({ note, duration, midi: this.notes[note] });
+                }
+                return melody;
+            }
+
+            // Jazz pattern
+            generateJazz(length, randomness) {
+                const melody = [];
+                const scale = ['C4', 'E4', 'G4', 'A#4', 'C5', 'E5', 'G5', 'A#5'];
+                const chords = [
+                    [0, 4, 7, 11],
+                    [2, 5, 9, 12],
+                    [4, 7, 11, 14]
+                ];
+
+                for (let i = 0; i < length; i++) {
+                    const chord = chords[i % chords.length];
+                    const baseNote = chord[Math.floor(Math.random() * chord.length)];
+                    const randomOffset = Math.floor(Math.random() * randomness * 0.7);
+                    const noteIndex = Math.max(0, Math.min(scale.length - 1, baseNote + randomOffset));
+                    const note = scale[noteIndex % scale.length];
+                    const duration = [0.5, 1, 1.5, 2][Math.floor(Math.random() * 4)];
+                    melody.push({ note, duration, midi: this.notes[note] || 60 });
+                }
+                return melody;
+            }
+
+            // Pop pattern
+            generatePop(length, randomness) {
+                const melody = [];
+                const scale = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
+                const progression = [0, 2, 4, 5, 4, 2, 0, 5];
+
+                for (let i = 0; i < length; i++) {
+                    const base = progression[i % progression.length];
+                    const randomOffset = Math.floor(Math.random() * randomness * 0.4);
+                    const noteIndex = Math.max(0, Math.min(scale.length - 1, base + randomOffset));
+                    const note = scale[noteIndex];
+                    const duration = [0.25, 0.5, 0.5, 1][Math.floor(Math.random() * 4)];
+                    melody.push({ note, duration, midi: this.notes[note] });
+                }
+                return melody;
+            }
+
+            // Electronic pattern
+            generateElectronic(length, randomness) {
+                const melody = [];
+                const scale = ['C4', 'C#4', 'D4', 'D#4', 'E4', 'F4', 'F#4', 'G4', 'G#4', 'A4', 'A#4', 'B4'];
+                const arp = [0, 4, 7, 12, 7, 4, 0, -1];
+
+                for (let i = 0; i < length; i++) {
+                    const base = arp[i % arp.length];
+                    const randomOffset = Math.floor(Math.random() * randomness * 0.3);
+                    const noteIndex = Math.max(0, Math.min(scale.length - 1, base + randomOffset));
+                    const note = scale[noteIndex % scale.length];
+                    const duration = [0.25, 0.25, 0.5, 0.5][Math.floor(Math.random() * 4)];
+                    melody.push({ note, duration, midi: this.notes[note] || 60 });
+                }
+                return melody;
+            }
+
+            // Ambient pattern
+            generateAmbient(length, randomness) {
+                const melody = [];
+                const scale = ['C4', 'E4', 'G4', 'B4', 'D5', 'F5', 'A5', 'C6'];
+                const intervals = [0, 3, 7, 12, 7, 3, 0, -1];
+
+                for (let i = 0; i < length; i++) {
+                    const base = intervals[i % intervals.length];
+                    const randomOffset = Math.floor(Math.random() * randomness * 0.6);
+                    const noteIndex = Math.max(0, Math.min(scale.length - 1, base + randomOffset));
+                    const note = scale[noteIndex % scale.length];
+                    const duration = [1, 1.5, 2, 3][Math.floor(Math.random() * 4)];
+                    melody.push({ note, duration, midi: this.notes[note] || 60 });
+                }
+                return melody;
+            }
+
+            // Play the melody using Web Audio
+            playMelody(melody, tempo) {
+                if (this.isPlaying) {
+                    this.stopPlaying();
+                }
+
+                if (!this.audioContext) {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+
+                this.isPlaying = true;
+                const noteDuration = 60 / tempo / 4; // quarter note duration in seconds
+                let time = this.audioContext.currentTime + 0.1;
+
+                melody.forEach((noteData, index) => {
+                    const frequency = this.midiToFrequency(noteData.midi || 60);
+                    const duration = noteData.duration * noteDuration;
+
+                    // Create oscillator
+                    const oscillator = this.audioContext.createOscillator();
+                    const gainNode = this.audioContext.createGain();
+
+                    oscillator.type = ['sine', 'square', 'sawtooth', 'triangle'][Math.floor(Math.random() * 4)];
+                    oscillator.frequency.value = frequency;
+
+                    gainNode.gain.setValueAtTime(0.3, time);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, time + duration);
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(this.audioContext.destination);
+
+                    oscillator.start(time);
+                    oscillator.stop(time + duration);
+
+                    time += duration;
+                });
+
+                // Update status when done
+                const totalDuration = time - this.audioContext.currentTime;
+                setTimeout(() => {
+                    this.isPlaying = false;
+                    document.getElementById('playBtn').innerHTML = '<i class="fas fa-volume-up"></i> Play';
+                    document.getElementById('status').innerHTML = '<i class="fas fa-check-circle"></i> Playback finished!';
+                    document.getElementById('status').className = 'status success';
+                }, totalDuration * 1000 + 500);
+
+                return true;
+            }
+
+            stopPlaying() {
+                this.isPlaying = false;
+                if (this.audioContext) {
+                    this.audioContext.close().then(() => {
+                        this.audioContext = null;
+                    });
+                }
+                if (this.intervalId) {
+                    clearInterval(this.intervalId);
+                    this.intervalId = null;
+                }
+            }
+
+            midiToFrequency(midiNote) {
+                return 440 * Math.pow(2, (midiNote - 69) / 12);
+            }
+
+            // Format melody for display
+            formatMelody(melody) {
+                return melody.map((n, i) => {
+                    const isRest = n.note === 'REST';
+                    const className = isRest ? 'note rest' : 'note';
+                    const displayNote = isRest ? '♩' : n.note;
+                    return `<span class="${className}">${displayNote}</span>`;
+                }).join(' ');
+            }
+
+            // Generate MIDI-like data (simplified)
+            generateMIDIData(melody) {
+                // This creates a text-based representation
+                let midiString = 'MThd' + String.fromCharCode(0, 0, 0, 6) + String.fromCharCode(0, 1) + String.fromCharCode(0, 1) + String.fromCharCode(0, 120);
+                midiString += 'MTrk';
+                let trackData = '';
+
+                let time = 0;
+                melody.forEach((noteData) => {
+                    const duration = Math.round(noteData.duration * 480);
+                    const midiNote = noteData.midi || 60;
+                    trackData += String.fromCharCode(0x90, midiNote, 100);
+                    trackData += String.fromCharCode(0x80, midiNote, 0);
+                    time += duration;
+                });
+
+                // This is a simplified version - real MIDI files are binary
+                return midiString + trackData;
+            }
+        }
+
+        // =============================================
+        // UI CONTROLLER
+        // =============================================
+
+        const generator = new MusicGenerator();
+
+        // DOM elements
+        const visualizer = document.getElementById('visualizer');
+        const genreSelect = document.getElementById('genre');
+        const tempoRange = document.getElementById('tempo');
+        const tempoValue = document.getElementById('tempoValue');
+        const lengthRange = document.getElementById('length');
+        const lengthValue = document.getElementById('lengthValue');
+        const randomnessRange = document.getElementById('randomness');
+        const randomnessValue = document.getElementById('randomnessValue');
+        const generateBtn = document.getElementById('generateBtn');
+        const playBtn = document.getElementById('playBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const notesDisplay = document.getElementById('notesDisplay');
+        const status = document.getElementById('status');
+
+        // Create visualizer bars
+        function createVisualizer() {
+            visualizer.innerHTML = '';
+            for (let i = 0; i < 32; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'note-bar';
+                bar.style.height = (20 + Math.random() * 40) + 'px';
+                bar.style.animationDelay = (Math.random() * 2) + 's';
+                visualizer.appendChild(bar);
+            }
+        }
+        createVisualizer();
+
+        // Update visualizer with melody
+        function updateVisualizer(melody) {
+            const bars = visualizer.querySelectorAll('.note-bar');
+            bars.forEach((bar, i) => {
+                if (melody && i < melody.length) {
+                    const note = melody[i];
+                    const height = 20 + (note.midi - 60) * 3;
+                    bar.style.height = Math.min(120, Math.max(15, height)) + 'px';
+                    bar.className = 'note-bar active';
+                    bar.style.background = `linear-gradient(to top, #a855f7, ${i % 2 === 0 ? '#7c3aed' : '#f472b6'})`;
+                } else {
+                    bar.className = 'note-bar';
+                    bar.style.height = (20 + Math.random() * 40) + 'px';
+                    bar.style.background = 'linear-gradient(to top, #a855f7, #7c3aed)';
+                }
+            });
+        }
+
+        // Update controls
+        tempoRange.addEventListener('input', () => {
+            tempoValue.textContent = tempoRange.value + ' BPM';
+        });
+
+        lengthRange.addEventListener('input', () => {
+            lengthValue.textContent = lengthRange.value + ' notes';
+        });
+
+        randomnessRange.addEventListener('input', () => {
+            randomnessValue.textContent = randomnessRange.value + '/10';
+        });
+
+        // Generate music
+        generateBtn.addEventListener('click', () => {
+            const genre = genreSelect.value;
+            const tempo = parseInt(tempoRange.value);
+            const length = parseInt(lengthRange.value);
+            const randomness = parseInt(randomnessRange.value) / 10;
+
+            status.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating melody...';
+            status.className = 'status generating';
+            generateBtn.disabled = true;
+
+            // Simulate processing time
+            setTimeout(() => {
+                try {
+                    const melody = generator.generateMelody(genre, length, randomness);
+                    const formatted = generator.formatMelody(melody);
+                    notesDisplay.innerHTML = formatted;
+                    updateVisualizer(melody);
+
+                    playBtn.disabled = false;
+                    downloadBtn.disabled = false;
+
+                    status.innerHTML = '<i class="fas fa-check-circle"></i> Melody generated successfully! 🎵';
+                    status.className = 'status success';
+
+                    // Auto-play visualizer animation
+                    animateVisualizer(melody);
+
+                } catch (error) {
+                    status.innerHTML = '<i class="fas fa-exclamation-circle"></i> Error: ' + error.message;
+                    status.className = 'status error';
+                } finally {
+                    generateBtn.disabled = false;
+                }
+            }, 800 + Math.random() * 600);
+        });
+
+        // Animate visualizer
+        function animateVisualizer(melody) {
+            const bars = visualizer.querySelectorAll('.note-bar');
+            let index = 0;
+
+            if (window.visualizerInterval) {
+                clearInterval(window.visualizerInterval);
+            }
+
+            window.visualizerInterval = setInterval(() => {
+                bars.forEach((bar, i) => {
+                    if (i === index % bars.length) {
+                        const note = melody[i % melody.length];
+                        if (note) {
+                            const height = 20 + (note.midi - 60) * 3;
+                            bar.style.height = Math.min(120, Math.max(15, height + 20)) + 'px';
+                            bar.style.background = 'linear-gradient(to top, #f472b6, #a855f7)';
+                            bar.style.boxShadow = '0 0 30px rgba(168, 85, 247, 0.4)';
+                        }
+                    } else {
+                        const note = melody[i % melody.length];
+                        if (note) {
+                            const height = 20 + (note.midi - 60) * 3;
+                            bar.style.height = Math.min(120, Math.max(15, height)) + 'px';
+                            bar.style.background = 'linear-gradient(to top, #a855f7, #7c3aed)';
+                            bar.style.boxShadow = 'none';
+                        }
+                    }
+                });
+                index++;
+            }, 150);
+        }
+
+        // Play music
+        playBtn.addEventListener('click', () => {
+            if (generator.isPlaying) {
+                generator.stopPlaying();
+                playBtn.innerHTML = '<i class="fas fa-volume-up"></i> Play';
+                status.innerHTML = '<i class="fas fa-pause-circle"></i> Playback stopped.';
+                status.className = 'status';
+                return;
+            }
+
+            const melody = generator.currentMelody;
+            if (!melody || melody.length === 0) {
+                status.innerHTML = '<i class="fas fa-exclamation-circle"></i> Please generate a melody first!';
+                status.className = 'status error';
+                return;
+            }
+
+            const tempo = parseInt(tempoRange.value);
+            playBtn.innerHTML = '<i class="fas fa-stop"></i> Stop';
+            status.innerHTML = '<i class="fas fa-play"></i> Playing melody... 🎵';
+            status.className = 'status generating';
+
+            const success = generator.playMelody(melody, tempo);
+            if (!success) {
+                playBtn.innerHTML = '<i class="fas fa-volume-up"></i> Play';
+                status.innerHTML = '<i class="fas fa-exclamation-circle"></i> Failed to play.';
+                status.className = 'status error';
+            }
+        });
+
+        // Clear
+        clearBtn.addEventListener('click', () => {
+            generator.stopPlaying();
+            generator.currentMelody = [];
+            generator.generatedNotes = [];
+            notesDisplay.innerHTML = '<span style="color: #64748b;">Click "Generate Music" to create a melody...</span>';
+            updateVisualizer([]);
+            playBtn.disabled = true;
+            downloadBtn.disabled = true;
+            playBtn.innerHTML = '<i class="fas fa-volume-up"></i> Play';
+
+            if (window.visualizerInterval) {
+                clearInterval(window.visualizerInterval);
+                window.visualizerInterval = null;
+            }
+
+            status.innerHTML = '<i class="fas fa-info-circle"></i> Cleared. Ready to generate new music!';
+            status.className = 'status';
+            createVisualizer();
+        });
+
+        // Download (simplified - creates a text file)
+        downloadBtn.addEventListener('click', () => {
+            const melody = generator.currentMelody;
+            if (!melody || melody.length === 0) {
+                status.innerHTML = '<i class="fas fa-exclamation-circle"></i> No melody to download!';
+                status.className = 'status error';
+                return;
+            }
+
+            const data = melody.map(n => `${n.note} (${n.duration}s)`).join('\n');
+            const blob = new Blob(['Generated Melody:\n\n' + data], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `melody_${genreSelect.value}_${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            status.innerHTML = '<i class="fas fa-check-circle"></i> Melody downloaded successfully! 📥';
+            status.className = 'status success';
+        });
+
+        // Keyboard shortcut: Ctrl+Enter to generate
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                generateBtn.click();
+            }
+        });
+
+        // Initial status
+        console.log('🎵 AI Music Generator loaded!');
+        console.log('💡 Press Ctrl+Enter to generate music');
+
+        // Generate a sample melody on load
+        setTimeout(() => {
+            generateBtn.click();
+        }, 500);
+    </script>
+</body>
+</html>
